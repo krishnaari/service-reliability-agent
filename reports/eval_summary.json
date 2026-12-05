@@ -1,0 +1,13 @@
+{
+  "summary": {
+    "root_cause_hit_at_3": 0.977,
+    "root_cause_accuracy": 0.977,
+    "fix_hit_at_3": 0.907,
+    "recommendation_correct": 0.826,
+    "precision_at_20": 0.6,
+    "answer_grounded": 1.0,
+    "split_recall": 1.0,
+    "fix_recall": 1.0
+  },
+  "passed": true
+}
