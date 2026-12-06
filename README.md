@@ -11,60 +11,49 @@ Broadband access networks are made up of thousands of nodes, each serving hundre
 ## Architecture
 
 ```mermaid
-flowchart LR
-  subgraph SRC["Source systems"]
-    direction TB
-    S1["Service interruptions"]
+flowchart TB
+  subgraph SRC["1 · Source systems"]
+    direction LR
+    S1["Service<br/>interruptions"]
     S2["Outages"]
-    S3["Trouble / repair calls"]
-    S4["Field engineering repair logs"]
-    S5["Node & equipment inventory"]
-    S6["Network telemetry"]
+    S3["Trouble /<br/>repair calls"]
+    S4["Field engineering<br/>repair logs"]
+    S5["Node & equipment<br/>inventory"]
+    S6["Network<br/>telemetry"]
   end
 
-  subgraph ING["Ingestion, quality & scoring"]
-    direction TB
-    I1["Landing zone<br/>Amazon S3"]
-    I2["Validate · conform · load"]
-    M["Vulnerability scoring<br/>fix / split / monitor"]
-    E["Evals from repair logs<br/>retrieval · recommendation<br/>backtest · groundedness"]
-    I1 --> I2
+  subgraph ING["2 · Ingestion & scoring"]
+    direction LR
+    I1["Landing zone<br/>Amazon S3"] --> I2["Validate &<br/>load"] --> M["Vulnerability scoring<br/>fix / split / monitor"] --> E["Evals from<br/>repair logs"]
   end
 
-  subgraph DB["Cloud database · combined target"]
-    direction TB
-    D1[("Core model<br/>nodes · equipment · outages<br/>interruptions · calls<br/>repair logs · telemetry")]
-    D2[("Vulnerability scores")]
-    D3[("Repair-log embeddings")]
-    D4[("Eval store · fix outcomes<br/>by node")]
+  subgraph DB["3 · Cloud database (combined target)"]
+    direction LR
+    D1[("Core model<br/>nodes · outages · calls<br/>repairs · telemetry")]
+    D2[("Vulnerability<br/>scores")]
+    D3[("Repair-log<br/>embeddings")]
+    D4[("Eval store &<br/>fix outcomes by node")]
   end
 
-  subgraph AI["Agent layer on AWS"]
-    direction TB
-    G["Guardrails<br/>input screen · read-only tools"]
-    A["LangChain agent<br/>tool calling"]
-    B["AWS Bedrock<br/>foundation model · Titan embeddings"]
-    O["Observability<br/>CloudWatch · audit log"]
-    G --> A
-    A <--> B
-    A --> O
+  subgraph AI["4 · Agent layer on AWS"]
+    direction LR
+    G["Guardrails<br/>read-only tools"] --> A["LangChain agent<br/>tool calling"] <--> B["AWS Bedrock<br/>foundation model"]
+    A --> O["CloudWatch<br/>audit log"]
   end
 
-  subgraph USERS["Users"]
-    direction TB
+  subgraph USERS["5 · Users"]
+    direction LR
     U1["Customer operations"]
     U2["Network planning"]
     U3["Field technicians"]
   end
 
-  SRC --> I1
-  I2 --> D1
-  M --> D2
-  E --> D4
-  D1 -.-> M
-  D1 -.-> E
-  DB == "read-only tools" ==> A
-  USERS <--> G
+  SRC ==> ING ==> DB
+  DB == "read-only tools" ==> AI
+  AI <==> USERS
+
+  classDef big font-size:16px
+  class S1,S2,S3,S4,S5,S6,I1,I2,M,E,D1,D2,D3,D4,G,A,B,O,U1,U2,U3 big
 ```
 
 **How a request flows**
